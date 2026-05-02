@@ -133,6 +133,23 @@ public:
 
     Q_SIGNAL void spellCheckSettingsChanged() const;
 
+    /**
+     * API Ninjas key stored in application settings (Preferences).
+     * Empty means fall back to api-ninjas-key.txt in the app config folder.
+     */
+    QString apiNinjasThesaurusKey() const;
+    Q_SLOT void setApiNinjasThesaurusKey(const QString &key);
+
+    /**
+     * Key from settings if set, otherwise first line of api-ninjas-key.txt.
+     */
+    QString effectiveThesaurusApiKey() const;
+
+    /**
+     * Optional file path: a single line with the API key (for CI/portable setups).
+     */
+    QString thesaurusApiKeyFilePath() const;
+
     EditorWidth editorWidth() const;
     void setEditorWidth(EditorWidth editorWidth);
     Q_SIGNAL void editorWidthChanged(EditorWidth editorWidth);

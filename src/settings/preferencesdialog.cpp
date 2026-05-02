@@ -56,6 +56,7 @@ public:
     void initializeGeneralTab();
     void initializeEditorTab();
     QWidget *initializeSpellCheckTab();
+    QWidget *initializeThesaurusTab();
 };
 
 PreferencesDialog::PreferencesDialog(QWidget *parent)
@@ -72,6 +73,7 @@ PreferencesDialog::PreferencesDialog(QWidget *parent)
     d->initializeGeneralTab();
     d->initializeEditorTab();
     m_ui->tabWidget->addTab(d->initializeSpellCheckTab(), tr("Spell Check"));
+    m_ui->tabWidget->addTab(d->initializeThesaurusTab(), tr("Thesaurus"));
 
     connect(m_ui->buttonBox->button(QDialogButtonBox::Close), &QPushButton::clicked, this, &PreferencesDialog::close);
 }
@@ -295,6 +297,35 @@ QWidget *PreferencesDialogPrivate::initializeSpellCheckTab()
     q->connect(tab, &Sonnet::ConfigWidget::configChanged, appSettings, &AppSettings::spellCheckSettingsChanged);
 
     return (QWidget *)tab;
+}
+
+QWidget *PreferencesDialogPrivate::initializeThesaurusTab()
+{
+    Q_Q(PreferencesDialog);
+
+    auto *page = new QWidget(q);
+    auto *layout = new QVBoxLayout(page);
+
+    auto *hint = new QLabel(PreferencesDialog::tr("API Ninjas key for online thesaurus (Preferences value overrides optional key file)."));
+    hint->setWordWrap(true);
+    layout->addWidget(hint);
+
+    auto *edit = new QLineEdit(page);
+    edit->setEchoMode(QLineEdit::Password);
+    edit->setPlaceholderText(PreferencesDialog::tr("Paste API key"));
+    edit->setText(appSettings->apiNinjasThesaurusKey());
+    q->connect(edit, &QLineEdit::textChanged, appSettings, &AppSettings::setApiNinjasThesaurusKey);
+
+    auto *fileHint = new QLabel(
+        PreferencesDialog::tr("Optional file (first line only), used when the field above is empty:\n%1").arg(appSettings->thesaurusApiKeyFilePath()));
+    fileHint->setWordWrap(true);
+    fileHint->setTextInteractionFlags(Qt::TextSelectableByMouse);
+
+    layout->addWidget(edit);
+    layout->addWidget(fileHint);
+    layout->addStretch();
+
+    return page;
 }
 } // namespace ghostwriter
 

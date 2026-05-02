@@ -63,6 +63,13 @@ public slots:
      */
     void rehighlight() const;
 
+Q_SIGNALS:
+    /**
+     * Emitted when the user chooses Thesaurus from the editor context menu.
+     * @param word Single highlighted word to look up (no whitespace).
+     */
+    void thesaurusRequested(const QString &word);
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 

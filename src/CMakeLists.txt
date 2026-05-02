@@ -47,6 +47,7 @@ target_sources(ghostwriter PRIVATE
     settings/simplefontdialog.cpp
     spelling/spellcheckdecorator.cpp
     spelling/spellcheckdialog.cpp
+    thesaurus/thesaurusdialog.cpp
     statistics/abstractstatisticswidget.cpp
     statistics/documentstatistics.cpp
     statistics/documentstatisticswidget.cpp
@@ -83,6 +84,7 @@ find_package(Qt${QT_MAJOR_VERSION} ${QT_MIN_VERSION} REQUIRED COMPONENTS
     Concurrent
     Core
     Gui
+    Network
     Svg
     WebChannel
     WebEngineWidgets
@@ -117,6 +119,7 @@ target_link_libraries(ghostwriter PRIVATE
     Qt::Concurrent
     Qt::Core
     Qt::Gui
+    Qt::Network
     Qt::Svg
     Qt::WebChannel
     Qt::WebEngineWidgets

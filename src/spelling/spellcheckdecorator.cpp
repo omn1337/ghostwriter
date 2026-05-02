@@ -172,9 +172,7 @@ bool SpellCheckDecorator::eventFilter(QObject *watched, QEvent *event)
     Q_D(SpellCheckDecorator);
     Q_UNUSED(watched);
 
-    if ((event->type() != QEvent::ContextMenu)
-            || !d->settings->checkerEnabledByDefault()
-            || d->editor->isReadOnly()) {
+    if ((event->type() != QEvent::ContextMenu) || d->editor->isReadOnly()) {
         return false;
     }
 
@@ -196,14 +194,14 @@ bool SpellCheckDecorator::eventFilter(QObject *watched, QEvent *event)
     }
 
     QMenu *popupMenu = d->createContextMenu();
-    QString misspelledWord = d->getMisspelledWordAtCursor(cursorForWord);
+    QString misspelledWord;
 
-    // If the selected word is spelled correctly, use the default processing for
-    // the context menu.
-    if (!misspelledWord.isNull() && !misspelledWord.isEmpty()) {
-        popupMenu->addMenu(
-            d->createSpellingMenu(misspelledWord,
-            cursorForWord));
+    if (d->settings->checkerEnabledByDefault()) {
+        misspelledWord = d->getMisspelledWordAtCursor(cursorForWord);
+
+        if (!misspelledWord.isNull() && !misspelledWord.isEmpty()) {
+            popupMenu->addMenu(d->createSpellingMenu(misspelledWord, cursorForWord));
+        }
     }
 
     // Show context menu
@@ -240,25 +238,36 @@ QMenu * SpellCheckDecoratorPrivate::createContextMenu()
     // the editor.
     QMenu *popupMenu = this->editor->createStandardContextMenu();
 
-    QAction *checkSpellingAction =
-        new QAction(SpellCheckDecorator::tr("Check spelling..."), popupMenu);
+    if (this->settings->checkerEnabledByDefault()) {
+        QAction *checkSpellingAction = new QAction(SpellCheckDecorator::tr("Check spelling..."), popupMenu);
 
-    q->connect(checkSpellingAction,
-        &QAction::triggered,
-        q,
-        [this, q]() {
+        q->connect(checkSpellingAction, &QAction::triggered, q, [this, q]() {
             spellCheckDialog = new SpellCheckDialog(this->editor);
-            q->connect(
-                spellCheckDialog,
-                &SpellCheckDialog::finished,
-                q,
-                &SpellCheckDecorator::rehighlight
-            );
+            q->connect(spellCheckDialog, &SpellCheckDialog::finished, q, &SpellCheckDecorator::rehighlight);
             spellCheckDialog->show();
-        }
-    );
+        });
 
-    popupMenu->addAction(checkSpellingAction);
+        popupMenu->addAction(checkSpellingAction);
+    }
+
+    QAction *thesaurusAction = new QAction(SpellCheckDecorator::tr("Thesaurus..."), popupMenu);
+
+    QTextCursor tc = this->editor->textCursor();
+    QString rawSel = tc.selectedText();
+    rawSel.replace(QChar(0x2029), QLatin1Char(' '));
+    const QString trimmedSel = rawSel.trimmed();
+    const bool singleWord = !trimmedSel.isEmpty() && !trimmedSel.contains(QLatin1Char(' ')) && !trimmedSel.contains(QLatin1Char('\t'))
+        && !trimmedSel.contains(QLatin1Char('\n')) && !trimmedSel.contains(QLatin1Char('\r'));
+    thesaurusAction->setEnabled(singleWord);
+
+    q->connect(thesaurusAction, &QAction::triggered, q, [q, this]() {
+        QTextCursor c = this->editor->textCursor();
+        QString raw = c.selectedText();
+        raw.replace(QChar(0x2029), QLatin1Char(' '));
+        emit q->thesaurusRequested(raw.trimmed());
+    });
+
+    popupMenu->addAction(thesaurusAction);
 
     return popupMenu;
 }

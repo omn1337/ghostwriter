@@ -96,6 +96,7 @@ private slots:
     void onSidebarVisibilityChanged(bool visible);
     void toggleSidebarVisible(bool visible);
     void runSpellCheck();
+    void openThesaurus(const QString &word);
 
 private:
     MarkdownEditor *editor;

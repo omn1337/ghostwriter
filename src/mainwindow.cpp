@@ -44,10 +44,11 @@
 #include "settings/preferencesdialog.h"
 #include "settings/previewoptionsdialog.h"
 #include "settings/simplefontdialog.h"
-#include "theme/stylesheetbuilder.h"
-#include "theme/themeselectiondialog.h"
 #include "spelling/spellcheckdecorator.h"
 #include "spelling/spellcheckdialog.h"
+#include "theme/stylesheetbuilder.h"
+#include "theme/themeselectiondialog.h"
+#include "thesaurus/thesaurusdialog.h"
 
 #include "findreplace.h"
 #include "library.h"
@@ -927,6 +928,7 @@ void MainWindow::setupGui()
 
     spelling = new SpellCheckDecorator(editor);
     connect(appSettings, &AppSettings::spellCheckSettingsChanged, spelling, &SpellCheckDecorator::settingsChanged);
+    connect(spelling, &SpellCheckDecorator::thesaurusRequested, this, &MainWindow::openThesaurus);
 
     findReplace = new FindReplace(editor, this);
     statusBarWidgets.append(findReplace);
@@ -1473,6 +1475,17 @@ void MainWindow::runSpellCheck()
     SpellCheckDialog *dialog = new SpellCheckDialog(editor);
     connect(dialog, &SpellCheckDialog::finished, spelling, &SpellCheckDecorator::rehighlight);
 
+    dialog->show();
+}
+
+void MainWindow::openThesaurus(const QString &word)
+{
+    if (word.isEmpty()) {
+        return;
+    }
+
+    ThesaurusDialog *dialog = new ThesaurusDialog(editor, word, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->show();
 }
 

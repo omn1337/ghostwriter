@@ -128,6 +128,35 @@ A scenario where you may consider using software rendering would be if compiling
 
 *ghostwriter* has built-in support for the cmark-gfm processor.  However, it also can auto-detect Pandoc, MultiMarkdown, or cmark processors.  To use any or all of the latter three, simply install them and ensure that their installation locations are added to your system's `PATH` environment variable.  *ghostwriter* will auto-detect their installation on startup, and give you live HTML preview and export options accordingly.
 
+## Thesaurus (API Ninjas)
+
+This build can look up **synonyms and antonyms** online using the [API Ninjas Thesaurus API](https://api-ninjas.com/api/thesaurus). You need a valid API key from API Ninjas (free tier is available on their site). **Do not commit API keys** to git; configure them only on each machine.
+
+### How to use
+
+1. In the editor, select **a single word** (no spaces inside the selection). Surrounding punctuation is stripped automatically when querying.
+2. Open the **context menu** (right-click) and choose **Thesaurus…**.
+3. When results appear, pick a synonym or antonym and click **Replace selection**, or double-click an entry. **Close** leaves the document unchanged.
+
+The context menu also includes spell-check actions when live spell checking is enabled; **Thesaurus…** is available whenever the editor is not read-only, as long as the selection qualifies as one word.
+
+### API key
+
+- Open **Preferences** and use the **Thesaurus** tab: paste your key there (stored in the normal application settings).
+- **Or** leave that field empty and put the key in a text file instead: the dialog shows the full path. The file must contain **one line** (the key). If the Preferences field is non-empty, it takes precedence over the file.
+
+Queries require **network access** and send only the selected word to `api.api-ninjas.com` (with your key in the `X-Api-Key` header).
+
+### Troubleshooting
+
+If lookups succeed but lists are empty, the service may simply have no entries for that word; try another word or verify the response with `curl` against the same endpoint.
+
+For detailed client-side logging (HTTP status, JSON keys, body size, and an optional body excerpt), run from a terminal with:
+
+    GHOSTWRITER_THESAURUS_LOG=1 ghostwriter
+
+You can also enable the `ghostwriter.thesaurus` logging category via Qt’s `QT_LOGGING_RULES` if you use category-based filters.
+
 ## Contribute
 
 Please read the [contributing guide](https://ghostwriter.kde.org/contribute/) on how to contribute.  Your help would be greatly appreciated!

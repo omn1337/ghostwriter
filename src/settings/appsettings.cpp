@@ -10,6 +10,7 @@
 #include <QApplication>
 #include <QDebug>
 #include <QDir>
+#include <QFile>
 #include <QFontDatabase>
 #include <QFontInfo>
 #include <QLocale>
@@ -59,6 +60,7 @@ constexpr auto GW_LAST_USED_EXPORTER_PARAMS_KEY{"Preview/lastUsedExporterParams"
 constexpr auto GW_PREVIEW_TEXT_FONT_KEY{"Preview/textFont"};
 constexpr auto GW_PREVIEW_CODE_FONT_KEY{"Preview/codeFont"};
 constexpr auto GW_BACKUP_LOCATION_KEY{"Backup/location"};
+constexpr auto GW_THESAURUS_API_NINJAS_KEY{"Thesaurus/apiNinjasKey"};
 }
 
 class AppSettingsPrivate
@@ -114,6 +116,7 @@ public:
     QString themeName;
     bool darkModeEnabled;
     bool showUnbreakableSpaceEnabled;
+    QString apiNinjasThesaurusKey;
 };
 
 AppSettings *AppSettingsPrivate::instance = nullptr;
@@ -170,6 +173,7 @@ void AppSettings::store()
     appSettings.setValue(constants::GW_UNDERLINE_ITALICS_KEY, QVariant(d->useUnderlineForEmphasis));
     appSettings.setValue(constants::GW_UNBREAKABLE_SPACE, QVariant(d->showUnbreakableSpaceEnabled));
     appSettings.setValue(constants::GW_BACKUP_LOCATION_KEY, QVariant(d->backupLocation));
+    appSettings.setValue(constants::GW_THESAURUS_API_NINJAS_KEY, QVariant(d->apiNinjasThesaurusKey));
 
     appSettings.sync();
 }
@@ -882,6 +886,45 @@ AppSettings::AppSettings()
     if (!d->currentHtmlExporter) {
         d->currentHtmlExporter = ExporterFactory::instance()->htmlExporters().first();
     }
+
+    d->apiNinjasThesaurusKey = appSettings.value(constants::GW_THESAURUS_API_NINJAS_KEY, QVariant(QString())).toString();
+}
+
+QString AppSettings::apiNinjasThesaurusKey() const
+{
+    Q_D(const AppSettings);
+    return d->apiNinjasThesaurusKey;
+}
+
+void AppSettings::setApiNinjasThesaurusKey(const QString &key)
+{
+    Q_D(AppSettings);
+    d->apiNinjasThesaurusKey = key;
+}
+
+QString AppSettings::thesaurusApiKeyFilePath() const
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + QStringLiteral("/api-ninjas-key.txt");
+}
+
+QString AppSettings::effectiveThesaurusApiKey() const
+{
+    Q_D(const AppSettings);
+
+    QString fromSettings = d->apiNinjasThesaurusKey.trimmed();
+    fromSettings.remove(QChar(0xFEFF));
+    if (!fromSettings.isEmpty()) {
+        return fromSettings;
+    }
+
+    QFile f(thesaurusApiKeyFilePath());
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return QString();
+    }
+
+    QString line = QString::fromUtf8(f.readLine()).trimmed();
+    line.remove(QChar(0xFEFF));
+    return line;
 }
 
 QString AppSettingsPrivate::firstAvailableFont(const QStringList& fontList) const
